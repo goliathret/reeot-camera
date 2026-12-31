@@ -1,0 +1,276 @@
+[mod]
+id = "reeot_camera"
+name = "Camera"
+version = "1.3.0"
+author = "EdgeOfTimeRecomp"
+description = "{view} changes the view: first person, over the shoulder, from above ... {normal} is normal again, {hold} locks the camera. Pause and choose Camera for your own positions and animations"
+api = "2.9"
+kind = "animation"
+
+[code]
+logic = "reeot_camera.wasm"
+
+[pause]
+text = "REEOT_CAMERA"
+
+# ---- While you play ----
+
+[[control]]
+name = "view"
+label = "Change View"
+key = "G"
+button = "right"
+help = "While you play: normal, close-up, over the shoulder, first person, second person, far, from above, and your own from the Camera"
+
+[[control]]
+name = "normal"
+label = "Normal View"
+key = "N"
+button = "down"
+help = "While you play: the normal camera again, from every view and every lock"
+
+[[control]]
+name = "hold"
+label = "Lock Camera Here"
+key = "B"
+button = "left"
+help = "While you play: the camera stays where it is and looks after him. Press it again, change the view, or go 60 m away to let it go"
+
+# ---- In the pause menu entry ----
+
+[[control]]
+name = "animations"
+label = "Animations"
+key = "Tab"
+button = "ls"
+help = "In the Camera: opens and closes the list of his animations. The arrows choose one while it is open, and a view while it is closed"
+
+[[control]]
+name = "free"
+label = "Free Camera"
+key = "F5"
+button = "y"
+help = "In the Camera: lets it go from the hero, and back to the view"
+
+[[control]]
+name = "lock"
+label = "Keep / Lock"
+key = "F"
+button = "x"
+help = "In the Camera: keeps the distance, side and height of a view from behind as One Position. The free camera stays where it is, also when you play on"
+
+[[control]]
+name = "raise"
+label = "Camera Up"
+key = "E"
+button = "rt"
+help = "In the Camera: hold it to look from higher up. The free camera rises"
+
+[[control]]
+name = "lower"
+label = "Camera Down"
+key = "Q"
+button = "lt"
+help = "In the Camera: hold it to look from lower down. The free camera sinks"
+
+[[control]]
+name = "reset"
+label = "Reset All"
+key = "R"
+button = "back"
+help = "In the Camera: everything is normal again, also your own positions"
+
+[[control]]
+name = "hide"
+label = "Hide Display"
+key = "H"
+button = "rs"
+help = "In the Camera: first hides the data, then everything but the picture, and then shows it all again"
+
+[[control]]
+name = "data"
+label = "Show Data"
+key = "T"
+button = "none"
+help = "In the Camera: shows or hides the panel with coordinates, area, health and more"
+
+[[control]]
+name = "previous"
+label = "Choose Above"
+key = "Up"
+button = "up"
+help = "In the Camera: the view above, or the animation above in their list"
+
+[[control]]
+name = "next"
+label = "Choose Below"
+key = "Down"
+button = "down"
+help = "In the Camera: the view below, or the animation below in their list"
+
+[[control]]
+name = "previous_group"
+label = "Choose Left"
+key = "Left"
+button = "left"
+help = "In the Camera: the regular one of Two Positions, or the group of animations before"
+
+[[control]]
+name = "next_group"
+label = "Choose Right"
+key = "Right"
+button = "right"
+help = "In the Camera: the zoomed in one of Two Positions, or the next group of animations"
+
+# ---- In the list of animations ----
+
+[[control]]
+name = "play"
+label = "Play / Pause"
+key = "Space"
+button = "a"
+help = "In the list of animations: plays the chosen one, and holds it where it is"
+
+[[control]]
+name = "back"
+label = "Step Back"
+key = "Z"
+button = "lb"
+help = "In the list of animations: a press goes back one picture. Hold it to run backward"
+
+[[control]]
+name = "forward"
+label = "Step Forward"
+key = "X"
+button = "rb"
+help = "In the list of animations: a press goes on one picture. Hold it to run forward"
+
+[[control]]
+name = "slow"
+label = "Slow Motion"
+key = "V"
+button = "none"
+help = "In the list of animations: changes how fast it plays: 1, 1/2, 1/4 and 1/10"
+
+[[control]]
+name = "stop"
+label = "His Own Pose"
+key = "C"
+button = "x"
+help = "In the list of animations: shows the hero as he is in the game"
+
+# ---- Settings ----
+
+[[setting]]
+name = "idle_close_up"
+label = "Idle Close-Up"
+default = true
+help = "The game's own camera comes close when he stands still for a while. Off: it stays where it is"
+
+[[setting]]
+name = "idle_delay"
+label = "Idle Close-Up After"
+default = 3.0
+min = 0.5
+max = 30.0
+step = 0.5
+unit = "s"
+help = "So long he has to stand still, also for Two Positions. 3 is normal"
+
+[[setting]]
+name = "close_distance"
+label = "Close-Up Distance"
+default = 1.5
+min = 1.0
+max = 4.0
+step = 0.1
+unit = "m"
+help = "How near the camera comes, for the idle close-up and the close view. 1.5 is normal"
+
+[[setting]]
+name = "far_distance"
+label = "Far Distance"
+default = 9.0
+min = 6.0
+max = 15.0
+step = 0.5
+unit = "m"
+help = "How far away the camera is in the far view"
+
+[[setting]]
+name = "first_person_angle"
+label = "First Person Angle"
+default = 75.0
+min = 50.0
+max = 100.0
+step = 5.0
+unit = "deg"
+help = "How much you see at once in first person"
+
+[[setting]]
+name = "lock_turns"
+label = "Locked Camera Turns"
+default = true
+help = "A locked camera looks after him. Off: it stands completely still"
+
+[[setting]]
+name = "turn_speed"
+label = "Turn Speed"
+default = 1.0
+min = 0.25
+max = 3.0
+step = 0.25
+unit = "x"
+help = "How fast the camera turns in the pause menu, with the stick and the mouse"
+
+[[setting]]
+name = "smoothness"
+label = "Smoothness"
+default = 0.5
+min = 0.0
+max = 1.0
+step = 0.1
+help = "How softly the camera begins and ends to move in the pause menu. 0 follows your hand at once"
+
+[[setting]]
+name = "invert_y"
+label = "Invert Up/Down"
+default = false
+help = "Turns up and down around in the pause menu, for the stick and the mouse"
+
+[[setting]]
+name = "free_walls"
+label = "Solid Walls"
+default = true
+help = "The free camera stops at walls and floors. Off: it flies through them, and you can see the level from outside"
+
+[[setting]]
+name = "repeat"
+label = "Repeat"
+default = true
+help = "An animation begins again when it is over. Off: it stops at its last picture"
+
+[[setting]]
+name = "show_data"
+label = "Show Data"
+default = true
+help = "The panel with coordinates, area, health and more is there when the Camera opens"
+
+# ---- Numbers of the game ----
+
+[tweaks]
+"camera.idle.distance" = { setting = "close_distance" }
+
+[[param]]
+class = "Camera3rd"
+block = "0xA1B9DD8C"
+offset = 0xBC
+type = "float"
+value = { setting = "close_distance" }
+
+[[param]]
+class = "SMIdleCameraKickInConditions"
+block = "0xB42D3861"
+offset = 0x0C
+type = "float"
+value = { setting = "idle_delay" }
