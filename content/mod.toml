@@ -1,10 +1,10 @@
 [mod]
 id = "reeot_camera"
 name = "Camera"
-version = "1.3.0"
+version = "1.4.0"
 author = "EdgeOfTimeRecomp"
-description = "{view} changes the view: first person, over the shoulder, from above ... {normal} is normal again, {hold} locks the camera. Pause and choose Camera for your own positions and animations"
-api = "2.9"
+description = "{view} changes the view, {normal} is normal again, {hold} locks the camera, in cutscenes too. Pause and choose Camera for more, and to move the game on step by step"
+api = "2.11"
 kind = "animation"
 
 [code]
@@ -20,21 +20,44 @@ name = "view"
 label = "Change View"
 key = "G"
 button = "right"
-help = "While you play: normal, close-up, over the shoulder, first person, second person, far, from above, and your own from the Camera"
+help = "While you play: normal, close-up, over the shoulder, first person, second person, far, from above, and your own from the Camera. In a cutscene the same views of him, without first person"
 
 [[control]]
 name = "normal"
 label = "Normal View"
 key = "N"
 button = "down"
-help = "While you play: the normal camera again, from every view and every lock"
+help = "While you play: the normal camera again, from every view and every lock. In a cutscene its own camera"
 
 [[control]]
 name = "hold"
 label = "Lock Camera Here"
 key = "B"
 button = "left"
-help = "While you play: the camera stays where it is and looks after him. Press it again, change the view, or go 60 m away to let it go"
+help = "While you play: the camera stays where it is and looks after him. Press it again, change the view, or go 60 m away to let it go. In a cutscene it is free, and you fly it with the sticks or the mouse and W A S D"
+
+[[control]]
+name = "stop_game"
+label = "Stop the Game"
+key = "F2,F1"
+button = "none"
+help = "While you play or in a cutscene: the game stands still, and you move it on step by step. In the Camera of the pause menu the buttons for that do it, too"
+
+# ---- While the game stands still ----
+
+[[control]]
+name = "press"
+label = "Press a Button"
+key = "F1"
+button = "lb"
+help = "While the game stands still: the next button you press is for the game, and is down with the next step. Hold it a moment to keep it down until you choose it again"
+
+[[control]]
+name = "step"
+label = "One Step"
+key = "F2"
+button = "rb"
+help = "While the game stands still: moves it on by 1/60 of a second. Hold it to go on slowly"
 
 # ---- In the pause menu entry ----
 
@@ -57,7 +80,7 @@ name = "lock"
 label = "Keep / Lock"
 key = "F"
 button = "x"
-help = "In the Camera: keeps the distance, side and height of a view from behind as One Position. The free camera stays where it is, also when you play on"
+help = "In the Camera: keeps the distance, side and height of a view from behind as One Position. The free camera stays where it is, also when you play on. In a cutscene the sticks leave it alone then"
 
 [[control]]
 name = "raise"

@@ -3,6 +3,7 @@
 #include "close_up.h"
 #include "eyes.h"
 #include "lock.h"
+#include "scene.h"
 
 namespace camera {
 
@@ -14,7 +15,8 @@ using reeot::BigU32;
 Now now;
 
 float GetEyeShare() {
-  return lock.is_on ? 0.0f : Ease(now.shape.eye) * Ease(now.share) * Ease(now.unlock);
+  return lock.is_on || IsSceneTaken() ? 0.0f
+                                      : Ease(now.shape.eye) * Ease(now.share) * Ease(now.unlock);
 }
 
 void LetGo() {
@@ -181,6 +183,8 @@ void PlaceView(uint32_t manager, float seconds) {
   now.hero = engine::GetHero();
   now.lens = At<BigU32>(manager, manager::kLens);
   now.is_in_play = engine::IsThere(now.hero) && IsInPlay(manager, now.is_in_play);
+  now.is_in_scene = !now.is_in_play && engine::IsThere(now.hero) && IsInScene(manager);
+  ++now.step;
   now.is_close = IsZoomedIn(manager, rows, seconds);
   UpdateView(rows, now.is_in_play, is_cut, seconds);
 }

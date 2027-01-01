@@ -9,10 +9,15 @@ using reeot::BigU32;
 
 namespace {
 
+constexpr uint32_t kScene = 21;
+constexpr uint32_t kSceneLayer = 2;
+
 bool IsHeroCamera(uint32_t machine, uint32_t camera) {
-  // Standing still, jump, normal, swing, zip, zip leap, crawl, slam from a jump, air fight,
-  // slow walk, web shot
-  constexpr uint32_t kHeroCameras[] = {4, 5, 6, 7, 8, 9, 11, 13, 17, 19, 20};
+  // Standing still, jump, normal, swing, zip, zip leap, crawl, slow walk, web shot
+  // The attacks: grab in the air, web grab, web kick, web strike, slam from a jump, the last enemy
+  // in three ways, air fight, rush
+  constexpr uint32_t kHeroCameras[] = {4, 5, 6,  7,  8,  9,  11, 19, 20,
+                                       1, 2, 3, 10, 13, 14, 15, 16, 17, 18};
   for (const uint32_t entry : kHeroCameras) {
     if (camera == At<BigU32>(GetEntry(machine, entry), 8)) {
       return true;
@@ -29,7 +34,7 @@ uint32_t GetEntry(uint32_t machine, uint32_t camera) {
 
 bool IsInPlay(uint32_t manager, bool was_in_play) {
   constexpr uint32_t kFight = 5;
-  constexpr uint32_t kScene = 21;
+  constexpr uint32_t kMove = 14;  // a camera that only one attack has
   const uint32_t machine = GetMachine();
   if (machine == 0) {
     return false;
@@ -38,11 +43,17 @@ bool IsInPlay(uint32_t manager, bool was_in_play) {
   const uint32_t layer = At<BigU32>(manager, manager::kLayer);
   const bool is_in_play =
       layer == 0
-          ? priority == kFight || IsHeroCamera(machine, At<BigU32>(manager, manager::kActive))
+          ? priority == kFight || priority == kMove ||
+                IsHeroCamera(machine, At<BigU32>(manager, manager::kActive))
           // The camera of a scene stays after it until he moves
-          : layer == 2 && priority == kScene && IsIdle(machine) && IsInputOn(machine);
+          : IsInScene(manager) && IsIdle(machine) && IsInputOn(machine);
   return is_in_play &&
          (was_in_play || At<BigU32>(manager, manager::kTransition) == manager::kNoTransition);
+}
+
+bool IsInScene(uint32_t manager) {
+  return At<BigU32>(manager, manager::kLayer) == kSceneLayer &&
+         At<BigU32>(manager, manager::kPriority) == kScene;
 }
 
 void SetHolder(uint32_t manager, const Rows& rows) {

@@ -6,7 +6,9 @@
 #include "game_camera.h"
 #include "lock.h"
 #include "machine.h"
+#include "scene.h"
 #include "screen.h"
+#include "still.h"
 #include "view.h"
 #include "waiting.h"
 
@@ -162,8 +164,19 @@ REEOT_ON(kReeotEventFrame) {
     UpdateScreen();
     return;
   }
+  if (IsStill()) {
+    UpdateStill();
+    return;
+  }
+  if (UpdateStop()) {
+    return;
+  }
   if (IsWaiting()) {
     ShowWaitingView();
+    return;
+  }
+  if (now.is_in_scene || IsSceneTaken()) {
+    UpdateScene();
     return;
   }
   // A player can have the same button for two of them
@@ -192,10 +205,15 @@ REEOT_ON(kReeotEventFrame) {
 }
 
 REEOT_ON(kReeotEventScreen) {
-  if (number != 0) {
+  constexpr uint32_t kOverGame = 2;
+  if (number == kOverGame) {
+    OpenStill();
+  } else if (number != 0) {
     OpenScreen();
   } else if (IsScreenOpen()) {
     CloseScreen();
+  } else if (IsStill()) {
+    CloseStill();
   }
 }
 
@@ -206,7 +224,11 @@ REEOT_ON(kReeotEventSetting) {
 }
 
 REEOT_ON(kReeotEventLevelEnd) {
+  if (IsStill()) {
+    reeot::screen::Close();
+  }
   StopWaiting();
+  LetSceneGo();
   LetGo();
   lock.is_on = false;
   now = {};
@@ -217,6 +239,7 @@ REEOT_ON(kReeotEventEnabled) {
   is_mod_on = number != 0;
   if (!is_mod_on) {
     StopWaiting();
+    LetSceneGo();
     PutRowsBack(now.manager);
     LetGo();
     lock.is_on = false;

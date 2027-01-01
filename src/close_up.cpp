@@ -1,5 +1,6 @@
 #include "close_up.h"
 
+#include "attacks.h"
 #include "choice.h"
 #include "lock.h"
 #include "machine.h"
@@ -91,10 +92,10 @@ REEOT_HOOK(AddCameraLater, 0x881EB118, void, (uint32_t manager, uint32_t entry))
   }
 }
 
-// Other mods, such as Web Hang
+// Other mods, such as Web Hang, and the attacks
 REEOT_HOOK(AddCamera, 0x880BDFF0, void, (uint32_t manager, uint32_t entry)) {
   if (HasCloseUp() || !IsCloseUp(entry)) {
-    original.Continue();
+    original(manager, ReplaceAttackCamera(manager, entry));
   }
 }
 

@@ -2,6 +2,7 @@
 
 #include "choice.h"
 #include "lock.h"
+#include "scene.h"
 #include "settings.h"
 #include "style.h"
 #include "view.h"
@@ -162,13 +163,16 @@ void Display::DrawCamera(const Rig& rig, float seconds) {
   Icon(rig.IsFree() ? kReeotIconFree : kReeotIconOrbit, panel.x + 0.03f, panel.y + kUpper * 0.5f,
        0.066f, Fade(kAccent, shown));
 
-  const bool is_own = IsOwn(choice.view) && !rig.IsFree();
+  const bool is_own = IsOwn(GetShownView()) && !rig.IsFree();
   const Rect hint = {panel.x + kPad, panel.y + kUpper, panel.width - 2.0f * kPad,
                      panel.height - kUpper};
   Box({hint.x, hint.y, hint.width, 0.0016f}, Fade(kLine, shown));
-  Print((rig.IsHeld() || is_own) && !now.is_in_play ? "Begins when this scene is over"
-        : rig.IsHeld() ? (IsInReach(rig.GetView().place) ? "Stays here when you play on"
-                                                         : "Too far away from him to stay")
+  const bool is_elsewhere = !now.is_in_play && !now.is_in_scene;
+  Print(is_elsewhere && (rig.IsHeld() || is_own) ? "Begins when he can move again"
+        : rig.IsEye() && now.is_in_scene         ? "Begins when this scene is over"
+        : rig.IsHeld() ? (now.is_in_scene || IsInReach(rig.GetView().place)
+                              ? "Stays here when you play on"
+                              : "Too far away from him to stay")
         : rig.IsFree() ? "{RS} Look   {LS} Fly   {raise} {lower} Height"
         : rig.IsEye()  ? "{RS} Look"
                        : "{RS} Turn   {LS} Zoom   {raise} {lower} Height",
@@ -178,7 +182,7 @@ void Display::DrawCamera(const Rig& rig, float seconds) {
   const float width = panel.width - 0.058f - kPad;
   Print(rig.IsHeld()   ? "Locked Here"
         : rig.IsFree() ? "Free Camera"
-                       : GetViewName(choice.view),
+                       : GetViewName(GetShownView()),
         {left, panel.y + 0.012f, width, 0.047f}, {Fade(kWhite, shown), 1.0f});
   char text[48];
   Print(rig.IsFree() ? reeot::Format(text, "{:.1f} m/s", rig.GetFlySpeed())
@@ -303,7 +307,10 @@ void Display::DrawButtons(const Rig& rig, const Player& player, bool is_list_ope
   DrawPanel(panel, shown);
   // What moves the camera stands in its own panel, and the arrows beside the lists
   Text left;
-  Text right = "{reset} Reset All     {hide} Hide     {BACK} Back";
+  Text right = "{step} Step by Step     {reset} Reset All     {hide} Hide     {BACK} Back";
+  if (is_list_open) {
+    right = "{reset} Reset All     {hide} Hide     {BACK} Back";
+  }
   if (is_list_open) {
     left = !player.IsShown()    ? "{play} Play"
            : player.IsPlaying() ? "{play} Pause     {back} {forward} Step     {stop} His Own Pose"

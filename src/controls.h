@@ -8,6 +8,11 @@ namespace camera::controls {
 extern const reeot::Control view;
 extern const reeot::Control normal;
 extern const reeot::Control hold;
+extern const reeot::Control stop;
+
+// While the game stands still, and in the pause menu entry
+extern const reeot::Control press;
+extern const reeot::Control step;
 
 // In the pause menu entry
 extern const reeot::Control animations;
@@ -30,7 +35,7 @@ extern const reeot::Control play;
 extern const reeot::Control back;
 extern const reeot::Control forward;
 extern const reeot::Control slow;
-extern const reeot::Control stop;
+extern const reeot::Control own_pose;
 
 // A held button counts again and again
 class Repeater {

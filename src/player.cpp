@@ -159,7 +159,7 @@ void Player::ReadControls(float seconds) {
       }
     }
   }
-  if (controls::stop.IsPressed()) {
+  if (controls::own_pose.IsPressed()) {
     Hide();
   }
   if (controls::slow.IsPressed()) {

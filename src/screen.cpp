@@ -8,6 +8,8 @@
 #include "machine.h"
 #include "player.h"
 #include "rig.h"
+#include "scene.h"
+#include "still.h"
 #include "view.h"
 #include "waiting.h"
 
@@ -17,15 +19,30 @@ namespace {
 bool is_open = false;
 bool is_list_open = false;  // of the animations
 bool is_close = false;      // which of the two positions
+bool has_chosen = false;    // a view, since it is open
+bool keeps_scene = false;   // the camera is as the player had it in the scene
 double last_time = 0.0;
-Rig rig;
 Player player;
 Display display;
 controls::Repeater above(controls::previous);
 controls::Repeater below(controls::next);
 
+// Where the scene has its camera. He is often not in front of it, so it is free there
+bool IsSceneView() {
+  return now.is_in_scene && choice.view == kNormal;
+}
+
 // The camera goes to where it is while he plays
 void ShowView() {
+  if (keeps_scene) {
+    keeps_scene = false;
+    LetSceneGo();
+  }
+  if (IsSceneView()) {
+    rig.Hold(reeot::picture::GetView());
+    rig.SetHeld(false);
+    return;
+  }
   const Rows lens = TryView(is_close, true);
   const Aim aim = now.has_lens ? now.aim : GetAim(lens, reeot::engine::GetHero());
   Shape shape = GetShape(choice.view, is_close ? 1.0f : 0.0f);
@@ -39,8 +56,18 @@ void ShowView() {
 }
 
 void ChooseView(uint32_t view) {
+  has_chosen = true;
+  lock.is_on = false;
   choice.view = view;
   ShowView();
+}
+
+// From the camera of the scene
+bool HasMoved() {
+  const reeot::picture::View scene = reeot::picture::GetView();
+  const reeot::picture::View view = rig.GetTarget();
+  return rig.IsHeld() || GetLength(view.place - scene.place) > 0.02f ||
+         GetLength(view.forward - scene.forward) > 0.02f;
 }
 
 void ReadControls(float seconds) {
@@ -51,6 +78,9 @@ void ReadControls(float seconds) {
     }
   }
   if (!is_list_open) {
+    if (controls::press.IsPressed() || controls::step.IsPressed()) {
+      StopAfterMenu(controls::press.IsPressed());
+    }
     const int step = int(below.Update(seconds)) - int(above.Update(seconds));
     if (step != 0) {
       ChooseView(kViews[(GetViewPlace(choice.view) + kViewCount + uint32_t(step)) % kViewCount]);
@@ -82,6 +112,7 @@ void ReadControls(float seconds) {
       controls::data.IsPressed() || (is_list_open && controls::slow.IsPressed());
   if (controls::reset.IsPressed() && !is_other_pressed) {
     choice = {};
+    lock.is_on = false;
     is_close = false;
     player.Hide();
     ShowView();
@@ -102,15 +133,21 @@ void OpenScreen() {
   }
   is_open = true;
   is_list_open = false;
+  has_chosen = false;
   is_close = choice.view == kTwoPositions && now.is_close;
   last_time = reeot_clock();
-  rig.Open(hero, IsWaiting() ? GetWaitingView() : reeot::picture::GetView(), GetEyeShare());
-  StopWaiting();
-  if (lock.is_on) {
-    lock.is_on = false;
-    rig.Hold(reeot::picture::MakeView(lock.yaw, lock.pitch, lock.place));
-  } else {
-    ShowView();
+  keeps_scene = IsSceneTaken();
+  if (!keeps_scene) {
+    const reeot::picture::View from =
+        IsWaiting() ? GetWaitingView() : reeot::picture::GetView();
+    rig.Open(hero, from, GetEyeShare());
+    StopWaiting();
+    if (lock.is_on && !now.is_in_scene) {
+      lock.is_on = false;
+      rig.Hold(reeot::picture::MakeView(lock.yaw, lock.pitch, lock.place));
+    } else {
+      ShowView();
+    }
   }
   player.Open(hero, Hero(GetPlayer()));
   display.Open(ReadHero(hero));
@@ -129,7 +166,8 @@ void UpdateScreen() {
   }
   ReadControls(seconds);
   rig.Update(reeot::screen::GetInput(), seconds);
-  if (IsOwn(choice.view) && !rig.IsFree() && rig.GetPosition() != GetOwnPosition(is_close)) {
+  if (IsOwn(choice.view) && !keeps_scene && !rig.IsFree() &&
+      rig.GetPosition() != GetOwnPosition(is_close)) {
     GetOwnPosition(is_close) = rig.GetPosition();
     choice.own = choice.view;
   }
@@ -141,17 +179,25 @@ void UpdateScreen() {
 void CloseScreen() {
   is_open = false;
   player.Hide();
-  reeot::picture::RestoreView();
+  const bool is_for_scene =
+      now.is_in_scene &&
+      (keeps_scene || (rig.IsFree() ? HasMoved() : has_chosen && !rig.IsEye()));
+  const bool is_kept = is_for_scene || (IsStopWanted() && rig.IsFree() && HasMoved());
+  if (is_kept) {
+    KeepInScene();
+  } else {
+    reeot::picture::RestoreView();
+  }
 
   const reeot::picture::View& view = rig.GetView();
-  if (rig.IsFree() && rig.IsHeld() && IsInReach(view.place)) {
+  if (!is_for_scene && rig.IsFree() && rig.IsHeld() && IsInReach(view.place)) {
     BeginLock({GetYaw(view.forward), GetPitch(view.forward), view.place});
   }
   SetView(choice.view);
   SetZoomedIn(is_close);
   const Rows lens = TryView(is_close, false);
   ShowEyes(GetEyeShare(), now.eye_distance);
-  if (now.is_in_play) {
+  if (now.is_in_play && !is_kept) {
     Wait(ToView(lens));
   }
 }

@@ -42,8 +42,9 @@ constexpr uint32_t kStandingStill = 4;
 constexpr uint32_t kNormalCamera = 6;
 uint32_t GetEntry(uint32_t machine, uint32_t camera);
 
-// Scenes, falls, bosses and grabs keep the camera of the game
+// Scenes, falls, and what bosses do with him keep the camera of the game
 bool IsInPlay(uint32_t manager, bool was_in_play);
+bool IsInScene(uint32_t manager);  // and its camera may still be there after it
 
 void SetHolder(uint32_t manager, const Rows& rows);
 

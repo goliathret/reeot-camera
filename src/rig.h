@@ -1,4 +1,4 @@
-// The camera of the pause menu: around him, in his eyes, or free
+// The camera of the pause menu and of cutscenes: around him, in his eyes, or free
 
 #pragma once
 
@@ -28,6 +28,8 @@ class Rig {
   Position GetPosition() const { return {distance_.target, height_.target, side_.target}; }
   float GetFlySpeed() const { return fly_speed_; }
   const reeot::picture::View& GetView() const { return view_; }
+  reeot::picture::View GetTarget() const;  // where it glides to
+  Vector GetMiddle() const { return body_place_ + kUp * 0.4f; }  // of him, when it was opened
 
   float GetEyeShare() const;  // 1 is in first person
   float GetEyeDistance() const { return GetLength(view_.place - eye_place_); }
@@ -68,5 +70,6 @@ class Rig {
   Vector from_place_;
   reeot::picture::View view_;
 };
+extern Rig rig;
 
 }  // namespace camera

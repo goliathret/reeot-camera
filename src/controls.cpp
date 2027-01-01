@@ -5,6 +5,10 @@ namespace camera::controls {
 const reeot::Control view("view");
 const reeot::Control normal("normal");
 const reeot::Control hold("hold");
+const reeot::Control stop("stop_game");
+
+const reeot::Control press("press");
+const reeot::Control step("step");
 
 const reeot::Control animations("animations");
 const reeot::Control free("free");
@@ -23,7 +27,7 @@ const reeot::Control play("play");
 const reeot::Control back("back");
 const reeot::Control forward("forward");
 const reeot::Control slow("slow");
-const reeot::Control stop("stop");
+const reeot::Control own_pose("stop");
 
 bool Repeater::Update(float seconds) {
   if (control_.IsPressed()) {

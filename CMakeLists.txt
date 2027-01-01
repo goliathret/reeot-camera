@@ -29,10 +29,13 @@ reeot_add_mod(
     src/arm.cpp
     src/eyes.cpp
     src/lock.cpp
+    src/attacks.cpp
     src/close_up.cpp
     src/view.cpp
     src/waiting.cpp
     src/rig.cpp
+    src/scene.cpp
+    src/still.cpp
     src/clip_names.cpp
     src/player.cpp
     src/tracker.cpp

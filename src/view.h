@@ -15,6 +15,8 @@ struct Now {
   reeot::engine::Object lens = reeot::engine::kNoObject;
   uint32_t camera = reeot::engine::kNoObject;
   bool is_in_play = false;
+  bool is_in_scene = false;
+  uint32_t step = 0;
   bool is_close = false;  // which of the two positions
   float zoom = 0.0f;      // on the way to the second one
   float share = 0.0f;     // 0 is the game's camera, 1 the other view

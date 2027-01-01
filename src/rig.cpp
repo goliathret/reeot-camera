@@ -5,6 +5,9 @@
 #include "walls.h"
 
 namespace camera {
+
+Rig rig;
+
 namespace {
 
 float GetSoftness() {
@@ -25,7 +28,7 @@ float GetClear(float value, float other) {
 void Rig::Open(reeot::engine::Object hero, const reeot::picture::View& from, float eye_share) {
   hero_ = hero;
   if (!reeot::picture::GetBodyPlace(hero, body_place_)) {
-    body_place_ = reeot::engine::GetPosition(hero);
+    body_place_ = reeot::engine::GetPosition(hero) + kUp;
   }
   pose_way_ = Vector();
   view_ = from;
@@ -96,15 +99,21 @@ void Rig::SetHeld(bool is_held) {
   velocity_ = Vector();
 }
 
+reeot::picture::View Rig::GetTarget() const {
+  return reeot::picture::MakeView(yaw_.target, pitch_.target, place_);
+}
+
 float Rig::GetEyeShare() const {
   return reeot::Lerp(from_eye_, is_eye_ ? 1.0f : 0.0f, Ease(glide_));
 }
 
-// An animation can take him away from his place
+// An animation can take him away from his place, and a scene puts him somewhere else at once
 void Rig::FollowPose(float seconds) {
+  constexpr float kJump = 2.0f;
   Vector place;
   const Vector way = reeot::picture::GetBodyPlace(hero_, place) ? place - body_place_ : Vector();
-  pose_way_ = pose_way_ + (way - pose_way_) * GetShare(seconds, 0.12f);
+  const float share = GetLength(way - pose_way_) > kJump ? 1.0f : GetShare(seconds, 0.12f);
+  pose_way_ = pose_way_ + (way - pose_way_) * share;
 }
 
 void Rig::BeginGlide() {
